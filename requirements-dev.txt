@@ -1,0 +1,14 @@
+-r backend/requirements.txt
+boto3-stubs[dynamodb]
+pytest
+pytest-mock
+types-requests
+types-arrowhead
+pyright
+black
+isort
+mypy
+PyYAML
+python-dotenv
+boto3
+aws-lambda-powertools[all]==3.21.0
