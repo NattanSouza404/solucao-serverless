@@ -1,0 +1,6 @@
+import sys
+import os
+
+_backend_path = os.path.join(os.path.dirname(__file__), '..', 'backend')
+if _backend_path not in sys.path:
+    sys.path.insert(0, _backend_path)

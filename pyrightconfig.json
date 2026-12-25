@@ -1,6 +1,5 @@
 {
   "include": ["backend", "tests"],
-  "exclude": ["backend/vendor", "**/__pycache__"],
   "typeCheckingMode": "basic",
   "extraPaths": ["backend"]
 }
