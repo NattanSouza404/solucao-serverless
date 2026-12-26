@@ -1,0 +1,11 @@
+services:
+  ministack:
+    image: ministackorg/ministack:latest
+    container_name: ministack
+    ports:
+      - "4566:4566"
+    volumes:
+      - ministack-data:/data
+
+volumes:
+  ministack-data:
