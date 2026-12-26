@@ -9,8 +9,10 @@ module "dynamodb" {
 module "api_gateway" {
   source = "../api_gateway"
 
-  environment = var.environment
-  stage_name  = var.environment
+  environment          = var.environment
+  stage_name           = var.environment
+  lambda_function_name = module.lambda_api.function_name
+  lambda_invoke_arn    = module.lambda_api.invoke_arn
 }
 
 module "lambda_api" {
