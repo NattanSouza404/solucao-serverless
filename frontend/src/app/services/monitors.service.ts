@@ -48,7 +48,7 @@ export class MonitorsService {
 }
 
 export interface Monitor {
-  monitor_id: string;
+  id: string;
   name: string;
   url: string;
   method: string;

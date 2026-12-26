@@ -85,8 +85,8 @@ export class App implements OnInit {
     this.errorMessage.set(null);
 
     const acao$ = monitor.enabled
-      ? this.monitorsService.desativar(monitor.monitor_id)
-      : this.monitorsService.ativar(monitor.monitor_id);
+      ? this.monitorsService.desativar(monitor.id)
+      : this.monitorsService.ativar(monitor.id);
 
     acao$.subscribe({
       next: () => this.carregarMonitores(),
@@ -101,9 +101,9 @@ export class App implements OnInit {
     this.loading.set(true);
     this.errorMessage.set(null);
 
-    this.monitorsService.remover(monitor.monitor_id).subscribe({
+    this.monitorsService.remover(monitor.id).subscribe({
       next: () => {
-        if (this.selectedMonitor()?.monitor_id === monitor.monitor_id) {
+        if (this.selectedMonitor()?.id === monitor.id) {
           this.selectedMonitor.set(null);
           this.checks.set([]);
           this.incidents.set([]);
@@ -119,11 +119,11 @@ export class App implements OnInit {
 
   verDetalhes(monitor: Monitor): void {
     this.selectedMonitor.set(monitor);
-    this.monitorsService.listarChecks(monitor.monitor_id).subscribe({
+    this.monitorsService.listarChecks(monitor.id).subscribe({
       next: (data) => this.checks.set(data || []),
       error: () => this.checks.set([]),
     });
-    this.monitorsService.listarIncidentes(monitor.monitor_id).subscribe({
+    this.monitorsService.listarIncidentes(monitor.id).subscribe({
       next: (data) => this.incidents.set(data || []),
       error: () => this.incidents.set([]),
     });

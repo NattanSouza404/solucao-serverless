@@ -147,7 +147,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200">
-              @for (m of monitors(); track m.monitor_id) {
+              @for (m of monitors(); track m.id) {
                 <tr class="hover:bg-slate-50">
                   <td class="px-3 py-2.5 font-medium text-slate-900">{{ m.name }}</td>
                   <td class="px-3 py-2.5">
