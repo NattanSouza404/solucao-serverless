@@ -1,8 +1,4 @@
-from __future__ import annotations
-
 from urllib.parse import urlparse
-import ipaddress
-import socket
 from dataclasses import dataclass
 
 
@@ -16,35 +12,32 @@ class Url:
     @staticmethod
     def _validate_and_format(url: str) -> str:
         url = (url or "").strip()
-        parsed = urlparse(url)
-        if parsed.scheme not in ("http", "https") or not parsed.hostname:
-            raise ValueError("url must be an http or https URL")
-        if parsed.username or parsed.password:
-            raise ValueError("url must not contain credentials")
+
+        if not url:
+            raise ValueError("url must not be empty")
+
+        if any(char.isspace() or ord(char) < 32 for char in url):
+            raise ValueError("url must not contain whitespace or control characters")
+
+        try:
+            parsed = urlparse(url)
+
+            if parsed.scheme not in ("http", "https") or not parsed.hostname:
+                raise ValueError("url must be an http or https URL")
+
+            if parsed.username is not None or parsed.password is not None:
+                raise ValueError("url must not contain credentials")
+
+            port = parsed.port
+
+            if port == 0:
+                raise ValueError("url must contain a valid port")
+
+        except ValueError as error:
+            raise ValueError("invalid URL") from error
+
         return url
 
     @property
     def hostname(self) -> str:
         return urlparse(self.value).hostname or ""
-
-    def is_safe_target(self) -> bool:
-        try:
-            addresses = {
-                item[4][0]
-                for item in socket.getaddrinfo(self.hostname, None)
-            }
-            if not addresses:
-                return False
-            for address in addresses:
-                ip = ipaddress.ip_address(address)
-                if (
-                    ip.is_private
-                    or ip.is_loopback
-                    or ip.is_link_local
-                    or ip.is_reserved
-                    or ip.is_unspecified
-                ):
-                    return False
-            return True
-        except (socket.gaierror, ValueError):
-            return False

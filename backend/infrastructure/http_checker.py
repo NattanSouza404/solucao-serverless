@@ -1,6 +1,7 @@
-from __future__ import annotations
-
 import time
+import socket
+import ipaddress
+
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
@@ -10,7 +11,7 @@ from domain.models.url import Url
 
 class UrlCheckingHttpChecker(HttpChecker):
     def check(self, url: Url, timeout_seconds: int) -> HttpOutcome:
-        if not url.is_safe_target():
+        if not self._is_safe_target(url):
             return HttpOutcome.unsafe_target()
 
         request = Request(
@@ -46,6 +47,30 @@ class UrlCheckingHttpChecker(HttpChecker):
                 response_time_ms=self._elapsed_ms(started),
                 failure_reason=str(error),
             )
+
+    @staticmethod
+    def _is_safe_target(url: Url) -> bool:
+        try:
+            addresses = {
+                item[4][0]
+                for item in socket.getaddrinfo(url.hostname, None)
+            }
+            if not addresses:
+                return False
+            
+            for address in addresses:
+                ip = ipaddress.ip_address(address)
+                if (
+                    ip.is_private
+                    or ip.is_loopback
+                    or ip.is_link_local
+                    or ip.is_reserved
+                    or ip.is_unspecified
+                ):
+                    return False
+            return True
+        except (socket.gaierror, ValueError):
+            return False
 
     @staticmethod
     def _elapsed_ms(started: float) -> int:
