@@ -1,6 +1,6 @@
 provider "aws" {
-  region     = "us-east-1"
-  
+  region = "us-east-1"
+
   access_key = "localdev"
   secret_key = "localdev"
 
@@ -16,5 +16,6 @@ provider "aws" {
     apigateway = local.ministack_endpoint
     sts        = local.ministack_endpoint
     iam        = local.ministack_endpoint
+    events     = local.ministack_endpoint
   }
 }

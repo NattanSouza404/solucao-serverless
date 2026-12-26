@@ -1,3 +1,3 @@
 locals {
-    ministack_endpoint = "http://localhost:4566"
+  ministack_endpoint = "http://localhost:4566"
 }
