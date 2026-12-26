@@ -1,6 +1,6 @@
 from pytest import fixture
 
-from application.check.check_service import DispatcherService
+from application.check.dispatcher_service import DispatcherService
 from domain.models.monitor import Monitor
 from domain.models.url import Url
 from tests.application.fakes import FakeMonitorRepository, FakeQueue

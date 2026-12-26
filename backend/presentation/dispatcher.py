@@ -1,7 +1,7 @@
 import os
 import time
 
-from application.check.check_service import DispatcherService
+from application.check.dispatcher_service import DispatcherService
 from infrastructure.monitor_repository import DynamoMonitorRepository
 from infrastructure.aws_resources import SqsQueue
 

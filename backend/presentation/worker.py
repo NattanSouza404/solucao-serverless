@@ -1,11 +1,11 @@
 import json
-from typing import Any
 from aws_lambda_powertools import Logger, Tracer
 from infrastructure.monitor_repository import DynamoMonitorRepository
 from infrastructure.check_result_repository import DynamoCheckResultRepository
 from infrastructure.incident_repository import DynamoIncidentRepository
 from infrastructure.http_checker import UrlCheckingHttpChecker
-from application.check.check_service import CheckJob, WorkerService
+from application.check.dispatcher_service import CheckJob
+from application.check.worker_service import WorkerService
 
 logger = Logger()
 tracer = Tracer()
