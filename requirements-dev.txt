@@ -2,3 +2,4 @@
 
 pytest
 boto3-stubs[dynamodb,sqs]
+pytest-cov
