@@ -13,3 +13,12 @@ resource "aws_lambda_function" "this" {
     variables = var.environment_variables
   }
 }
+
+resource "aws_lambda_event_source_mapping" "sqs" {
+  for_each = var.sqs_triggers
+
+  event_source_arn = var.sqs_triggers[each.key].queue_arn
+  function_name    = aws_lambda_function.this.arn
+  
+  batch_size       = var.sqs_triggers[each.key].batch_size
+}

@@ -41,3 +41,12 @@ variable "environment" {
   description = "Environment name"
   type        = string
 }
+
+variable "sqs_triggers" {
+  type = map(object({
+    queue_arn  = string
+    batch_size = number
+  }))
+
+  default = {}
+}

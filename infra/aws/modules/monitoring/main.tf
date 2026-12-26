@@ -6,105 +6,53 @@ module "dynamodb" {
   tags   = local.default_tags
 }
 
-module "api_gateway" {
-  source = "../api_gateway"
-
-  environment          = var.environment
-  stage_name           = var.environment
-  lambda_function_name = module.lambda_api.function_name
-  lambda_invoke_arn    = module.lambda_api.invoke_arn
-}
-
-module "lambda_api" {
-  source        = "../lambda"
-  function_name = "monitor-api-${var.environment}"
-  handler       = "presentation.monitor_api.handler"
-  environment   = var.environment
-  role_arn      = module.iam_lambda.role_arn
-
-  environment_variables = merge(
-    {
-      MONITOR_TABLE      = module.dynamodb.table_names["monitors"]
-      CHECK_RESULT_TABLE = module.dynamodb.table_names["check-results"]
-      INCIDENT_TABLE     = module.dynamodb.table_names["incidents"]
-      CHECK_QUEUE_URL    = module.check_queue.queue_url
-    },
-    var.aws_endpoint_url != null ? {
-      AWS_ENDPOINT_URL = var.aws_endpoint_url
-    } : {}
-  )
+module "check_queue" {
+  source     = "../sqs"
+  queue_name = "${local.project}-checks-${var.environment}"
 }
 
 module "iam_lambda" {
   source    = "../iam"
-  role_name = "monitor-lambda-role-${var.environment}"
+  role_name = "${local.project}-lambda-role-${var.environment}"
 
   environment = var.environment
   queue_arn   = module.check_queue.queue_arn
   account_id  = var.account_id
 }
 
-module "check_queue" {
-  source     = "../sqs"
-  queue_name = "monitor-checks-${var.environment}"
-}
-module "lambda_dispatcher" {
-  source        = "../lambda"
-  function_name = "monitor-dispatcher-${var.environment}"
-  handler       = "presentation.dispatcher.handler"
+module "lambda" {
+  source   = "../lambda"
+  for_each = local.lambdas
+
+  function_name = "${local.project}-${each.value.name}-${var.environment}"
+  handler       = each.value.handler
   environment   = var.environment
   role_arn      = module.iam_lambda.role_arn
 
-  environment_variables = merge(
-    {
-      MONITOR_TABLE   = module.dynamodb.table_names["monitors"]
-      CHECK_QUEUE_URL = module.check_queue.queue_url
-    },
-    var.aws_endpoint_url != null ? {
-      AWS_ENDPOINT_URL = var.aws_endpoint_url
-    } : {}
-  )
+  environment_variables = each.value.environment_variables
+  
+  sqs_triggers = {
+    checks = {
+      queue_arn  = module.check_queue.queue_arn
+      batch_size = 10
+    }
+  }
 }
 
-module "lambda_worker" {
-  source        = "../lambda"
-  function_name = "monitor-worker-${var.environment}"
-  handler       = "presentation.worker.handler"
-  environment   = var.environment
-  role_arn      = module.iam_lambda.role_arn
+module "api_gateway" {
+  source = "../api_gateway"
 
-  environment_variables = merge(
-    {
-      MONITOR_TABLE      = module.dynamodb.table_names["monitors"]
-      CHECK_RESULT_TABLE = module.dynamodb.table_names["check-results"]
-      INCIDENT_TABLE     = module.dynamodb.table_names["incidents"]
-    },
-    var.aws_endpoint_url != null ? {
-      AWS_ENDPOINT_URL = var.aws_endpoint_url
-    } : {}
-  )
+  environment          = var.environment
+  stage_name           = var.environment
+  lambda_function_name = module.lambda["api"].function_name
+  lambda_invoke_arn    = module.lambda["api"].invoke_arn
 }
 
-resource "aws_cloudwatch_event_rule" "dispatcher_schedule" {
-  name                = "monitor-dispatcher-${var.environment}"
-  schedule_expression = "rate(1 minute)"
-}
+module "dispatcher_schedule" {
+  source = "../eventbridge_schedule"
 
-resource "aws_cloudwatch_event_target" "dispatcher" {
-  rule = aws_cloudwatch_event_rule.dispatcher_schedule.name
-  arn  = module.lambda_dispatcher.arn
-}
-
-resource "aws_lambda_permission" "allow_eventbridge_dispatcher" {
-  statement_id  = "AllowEventBridgeInvoke"
-  action        = "lambda:InvokeFunction"
-  function_name = module.lambda_dispatcher.function_name
-  principal     = "events.amazonaws.com"
-  source_arn    = aws_cloudwatch_event_rule.dispatcher_schedule.arn
-}
-
-resource "aws_lambda_event_source_mapping" "worker_sqs" {
-  event_source_arn = module.check_queue.queue_arn
-  function_name    = module.lambda_worker.arn
-  batch_size       = 10
+  name                 = "${local.project}-dispatcher-${var.environment}"
+  schedule_expression  = "rate(1 minute)"
+  lambda_function_name = module.lambda["dispatcher"].function_name
+  lambda_arn           = module.lambda["dispatcher"].arn
 }
