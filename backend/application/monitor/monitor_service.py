@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
-
 from domain.models.monitor import Monitor
 from domain.models.url import Url
 from domain.repositories.check_result_repository import CheckResultRepository

@@ -2,7 +2,7 @@ import json
 import os
 from dataclasses import asdict, is_dataclass
 from typing import Any, cast, TYPE_CHECKING
-from domain.repositories.job_queue import SqsJob
+from domain.repositories.job_queue import CheckJob
 
 import boto3
 
@@ -22,11 +22,11 @@ class DynamoTable:
             region_name=os.environ.get("AWS_REGION", "us-east-1"),
         ).Table(name)
 
-    def from_items(self, response) -> list[dict[str, Any]]:
-        return cast(list[dict[str, Any]], response.get("Items", []))
-
     def __getattr__(self, name):
         return getattr(self._table, name)
+
+    def from_items(self, response) -> list[dict[str, Any]]:
+        return cast(list[dict[str, Any]], response.get("Items", []))
 
     def is_conditional_check_failed(self, error: ClientError) -> bool:
         return error.response.get("Error", {}).get("Code") == "ConditionalCheckFailedException"
@@ -41,7 +41,7 @@ class SqsQueue:
             region_name=os.environ.get("AWS_REGION", "us-east-1"),
         )
 
-    def publish(self, job: SqsJob) -> None:
+    def publish(self, job: CheckJob) -> None:
         if not is_dataclass(job) or isinstance(job, type):
             raise TypeError("job must be a dataclass instance")
 

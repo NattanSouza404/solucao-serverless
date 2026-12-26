@@ -12,31 +12,31 @@ class DynamoIncidentRepository(IncidentRepository):
         )
 
     def open_or_keep_incident(self, incident: Incident) -> None:
-        key = {"id": f"{incident.monitor_id}#open"}
-        existing = self.table.get_item(Key=key).get("Item")
-        if existing and existing.get("state") == "OPEN":
+        if self._find_open(incident.monitor_id):
             return
-        item = {
-            "id": f"{incident.monitor_id}#open",
-            "monitor_id": incident.monitor_id,
-            "state": "OPEN",
-            "opened_at": incident.opened_at,
-            "resolved_at": None,
-            "failure_count": incident.failure_count,
-        }
-        self.table.put_item(Item=item)
+        
+        self.table.put_item(
+            Item={
+                "id": incident.id,
+                "monitor_id": incident.monitor_id,
+                "state": incident.state.value,
+                "opened_at": incident.opened_at,
+                "resolved_at": None,
+                "failure_count": incident.failure_count,
+            }
+        )
 
     def resolve_incident(self, monitor_id: str, resolved_at: str) -> None:
-        key = {"id": f"{monitor_id}#open"}
-        existing = self.table.get_item(Key=key).get("Item")
-        if not existing or existing.get("state") != "OPEN":
+        existing = self._find_open(monitor_id)
+        if not existing:
             return
+        
         self.table.update_item(
-            Key=key,
+            Key={"id": existing["id"]},
             UpdateExpression="SET #state = :resolved, resolved_at = :resolved_at",
             ExpressionAttributeNames={"#state": "state"},
             ExpressionAttributeValues={
-                ":resolved": "RESOLVED",
+                ":resolved": IncidentState.RESOLVED.value,
                 ":resolved_at": resolved_at,
             },
         )
@@ -47,7 +47,11 @@ class DynamoIncidentRepository(IncidentRepository):
             ExpressionAttributeValues={":mid": monitor_id},
         )
         items = self.table.from_items(response)
-        items.sort(key=lambda x: x.get("opened_at", ""), reverse=True)
+        items.sort(
+            key=lambda x: x.get("opened_at", ""),
+            reverse=True
+        )
+        
         return [
             Incident(
                 id=item["id"],
@@ -59,3 +63,15 @@ class DynamoIncidentRepository(IncidentRepository):
             )
             for item in items
         ]
+
+    def _find_open(self, monitor_id: str) -> dict | None:
+        response = self.table.scan(
+            FilterExpression="monitor_id = :mid AND #state = :open",
+            ExpressionAttributeNames={"#state": "state"},
+            ExpressionAttributeValues={
+                ":mid": monitor_id,
+                ":open": IncidentState.OPEN.value,
+            },
+        )
+        items = self.table.from_items(response)
+        return items[0] if items else None

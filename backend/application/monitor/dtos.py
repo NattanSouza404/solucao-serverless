@@ -1,10 +1,10 @@
 from __future__ import annotations
 
-from dataclasses import dataclass, field
-from typing import Optional
+from dataclasses import dataclass
 
-from domain.models.incident import Incident, IncidentState
+from domain.models.incident import Incident
 from domain.models.check import CheckResult
+from domain.models.monitor import Monitor
 
 
 @dataclass(frozen=True)
@@ -44,7 +44,7 @@ class MonitorResponse:
     updated_at: str
 
     @classmethod
-    def from_monitor(cls, monitor: object) -> MonitorResponse:
+    def from_monitor(cls, monitor: Monitor) -> MonitorResponse:
         return cls(
             id=monitor.id,
             name=monitor.name,
@@ -95,10 +95,10 @@ class CheckResponse:
             id=result.id,
             monitor_id=result.monitor_id,
             timestamp=result.timestamp,
-            status_code=result.status_code,
-            response_time_ms=result.response_time_ms,
+            status_code=result.outcome.status_code,
+            response_time_ms=result.outcome.response_time_ms,
             success=result.success,
-            failure_reason=result.failure_reason,
+            failure_reason=result.outcome.failure_reason,
         )
 
     def to_dict(self) -> dict:

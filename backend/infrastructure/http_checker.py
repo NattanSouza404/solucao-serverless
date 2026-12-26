@@ -11,12 +11,14 @@ from domain.models.url import Url
 class UrlCheckingHttpChecker(HttpChecker):
     def check(self, url: Url, timeout_seconds: int) -> HttpOutcome:
         if not url.is_safe_target():
-            return HttpOutcome(None, 0, "unsafe_target")
+            return HttpOutcome.unsafe_target()
 
         request = Request(
             url.value,
             method="GET",
-            headers={"User-Agent": "Serverless-Monitor/1.0"},
+            headers={
+                "User-Agent": "Serverless-Monitor/1.0"
+            },
         )
 
         started = time.monotonic()

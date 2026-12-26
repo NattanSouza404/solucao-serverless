@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from enum import Enum
 
 from domain.models.url import Url
+from domain.models.check import HttpOutcome
 
 
 class MonitorState(str, Enum):
@@ -20,30 +21,23 @@ class Monitor:
     name: str
     url: Url
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
+
     interval_seconds: int = 60
     timeout_seconds: int = 5
     expected_status: int = 200
     failure_threshold: int = 2
+
     state: MonitorState = MonitorState.PENDING
     enabled: bool = True
     consecutive_failures: int = 0
     next_check_at: float = field(default_factory=lambda: 0)
+
     created_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
     updated_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
 
     def __post_init__(self) -> None:
         self.name = (self.name or "").strip()
         self._validate()
-
-    def _validate(self) -> None:
-        if not self.name:
-            raise ValueError("name is required")
-        if not 10 <= self.interval_seconds <= 86400:
-            raise ValueError("interval_seconds must be between 10 and 86400")
-        if not 1 <= self.timeout_seconds <= 300:
-            raise ValueError("timeout_seconds must be between 1 and 300")
-        if self.failure_threshold < 1:
-            raise ValueError("failure_threshold must be >= 1")
 
     def apply_check(self, success: bool) -> bool:
         if success:
@@ -78,7 +72,7 @@ class Monitor:
     def create(
         cls,
         name: str,
-        url: "Url",
+        url: Url,
         interval_seconds: int | None = None,
         timeout_seconds: int | None = None,
         expected_status: int | None = None,
@@ -104,14 +98,38 @@ class Monitor:
     ) -> None:
         if name is not None:
             self.name = name
+
         if url is not None:
             self.url = url
+
         if interval_seconds is not None:
             self.interval_seconds = interval_seconds
+
         if timeout_seconds is not None:
             self.timeout_seconds = timeout_seconds
+
         if expected_status is not None:
             self.expected_status = expected_status
+
         if failure_threshold is not None:
             self.failure_threshold = failure_threshold
+
+        self._validate()
+
         self.updated_at = datetime.now(timezone.utc).isoformat()
+
+    def is_successful(self, outcome: HttpOutcome) -> bool:
+        return outcome.status_code == self.expected_status and outcome.failure_reason is None
+
+    def _validate(self) -> None:
+        if not self.name:
+            raise ValueError("name is required")
+        
+        if not 10 <= self.interval_seconds <= 86400:
+            raise ValueError("interval_seconds must be between 10 and 86400")
+        
+        if not 1 <= self.timeout_seconds <= 300:
+            raise ValueError("timeout_seconds must be between 1 and 300")
+        
+        if self.failure_threshold < 1:
+            raise ValueError("failure_threshold must be >= 1")

@@ -1,6 +1,6 @@
 from typing import Protocol
 
-from domain.models.incident import Incident, IncidentState
+from domain.models.incident import Incident
 
 
 class IncidentRepository(Protocol):
