@@ -6,27 +6,28 @@ from boto3.dynamodb.conditions import Key
 from domain.models.monitor import Monitor, MonitorState
 from domain.models.url import Url
 from domain.repositories.monitor_repository import MonitorRepository
-from infrastructure.dynamodb_utils import items_from, table_from_env
 
+from infrastructure.aws_resources import DynamoTable
 
 class DynamoMonitorRepository(MonitorRepository):
     def __init__(self, table=None):
-        if table is not None:
-            self.table = table
-        else:
-            self.table = table_from_env(os.environ.get("MONITOR_TABLE", "monitors-local"))
+        self.table = table or DynamoTable(
+            os.environ.get("MONITOR_TABLE", "monitors-local")
+        )
 
     def list_monitors(self) -> list[Monitor]:
         response = self.table.scan(
             FilterExpression="begins_with(PK, :pk) AND SK = :sk",
             ExpressionAttributeValues={":pk": "MONITOR#", ":sk": "METADATA"},
         )
-        return [self._monitor(item) for item in items_from(response)]
+        
+        return [self._monitor(item) for item in self.table.from_items(response)]
 
     def get_monitor(self, monitor_id: str) -> Monitor | None:
         item = self.table.get_item(
             Key={"PK": f"MONITOR#{monitor_id}", "SK": "METADATA"}
         ).get("Item")
+
         return self._monitor(item) if item else None
 
     def save_monitor(self, monitor: Monitor) -> None:
@@ -55,7 +56,8 @@ class DynamoMonitorRepository(MonitorRepository):
         pk = f"MONITOR#{monitor_id}"
         self.table.delete_item(Key={"PK": pk, "SK": "METADATA"})
         response = self.table.query(KeyConditionExpression=Key("PK").eq(pk))
-        for item in items_from(response):
+
+        for item in self.table.from_items(response):
             if item["SK"] != "METADATA":
                 self.table.delete_item(Key={"PK": pk, "SK": item["SK"]})
 
@@ -64,7 +66,7 @@ class DynamoMonitorRepository(MonitorRepository):
             IndexName="EnabledNextCheckIndex",
             KeyConditionExpression=Key("GSI1PK").eq("ENABLED") & Key("GSI1SK").lte(Decimal(str(now_epoch))),
         )
-        return [self._monitor(item) for item in items_from(response)]
+        return [self._monitor(item) for item in self.table.from_items(response)]
 
     def _monitor(self, item: dict) -> Monitor:
         return Monitor(

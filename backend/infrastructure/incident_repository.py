@@ -4,15 +4,16 @@ from boto3.dynamodb.conditions import Key
 
 from domain.models.incident import Incident, IncidentState
 from domain.repositories.incident_repository import IncidentRepository
-from infrastructure.dynamodb_utils import items_from, table_from_env
+
+from infrastructure.aws_resources import DynamoTable
 
 
 class DynamoIncidentRepository(IncidentRepository):
-    def __init__(self, table=None):
-        if table is not None:
-            self.table = table
-        else:
-            self.table = table_from_env(os.environ.get("INCIDENT_TABLE", "incidents-local"))
+    
+    def __init__(self, table: DynamoTable | None = None):
+        self.table = table or DynamoTable(
+            os.environ.get("INCIDENT_TABLE", "incidents-local")
+        )
 
     def open_or_keep_incident(self, incident: Incident) -> None:
         pk = f"MONITOR#{incident.monitor_id}"
@@ -60,5 +61,5 @@ class DynamoIncidentRepository(IncidentRepository):
                 resolved_at=item.get("resolved_at"),
                 failure_count=int(item.get("failure_count", 0)),
             )
-            for item in items_from(response)
+            for item in self.table.from_items(response)
         ]

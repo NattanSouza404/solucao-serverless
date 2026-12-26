@@ -1,5 +1,14 @@
 {
   "include": ["backend", "tests"],
   "typeCheckingMode": "basic",
-  "extraPaths": ["backend"]
+  "extraPaths": ["backend"],
+  "exclude": [
+    "**/.venv",
+    "**/vendor",
+    "**/__pycache__",
+    "**/node_modules",
+    "**/build",
+    "**/.terraform",
+    "**/dist"
+  ]
 }

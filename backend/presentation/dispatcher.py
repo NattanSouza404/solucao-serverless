@@ -1,12 +1,18 @@
+import os
 import time
-from aws_lambda_powertools import Logger, Tracer
-from infrastructure.monitor_repository import DynamoMonitorRepository
-from infrastructure.sqs_queue import SqsJobQueue
+
 from application.check.check_service import DispatcherService
+from infrastructure.monitor_repository import DynamoMonitorRepository
+from infrastructure.aws_resources import SqsQueue
+
+from aws_lambda_powertools import Logger, Tracer
 
 logger = Logger()
 tracer = Tracer()
-use_case = DispatcherService(DynamoMonitorRepository(), SqsJobQueue())
+use_case = DispatcherService(
+    DynamoMonitorRepository(),
+    SqsQueue(os.environ["CHECK_QUEUE_URL"])
+)
 
 
 @logger.inject_lambda_context
