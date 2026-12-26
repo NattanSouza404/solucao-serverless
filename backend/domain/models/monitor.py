@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 from enum import Enum
 
 from domain.models.url import Url
-from domain.models.check import HttpOutcome
+from domain.models.check import CheckResult, HttpOutcome
 
 
 class MonitorState(str, Enum):
@@ -14,6 +14,11 @@ class MonitorState(str, Enum):
     UP = "UP"
     DOWN = "DOWN"
     PAUSED = "PAUSED"
+
+
+class IncidentAction(Enum):
+    OPEN_OR_KEEP = "open_or_keep"
+    RESOLVE = "resolve"
 
 
 @dataclass
@@ -39,20 +44,27 @@ class Monitor:
         self.name = (self.name or "").strip()
         self._validate()
 
-    def apply_check(self, success: bool) -> bool:
-        if success:
+    def record_check_result(self, result: CheckResult) -> IncidentAction | None:
+        if result.success:
             self.state = MonitorState.UP
             self.consecutive_failures = 0
             self.next_check_at = max(self.next_check_at, 0)
+            action = IncidentAction.RESOLVE
+
         else:
-            self.consecutive_failures += 1
-            if self.consecutive_failures >= self.failure_threshold:
-                self.state = MonitorState.DOWN
-                self.consecutive_failures = self.failure_threshold
-            else:
-                self.state = MonitorState.DOWN
+            self.state = MonitorState.DOWN
+            self.consecutive_failures = min(
+                self.consecutive_failures + 1,
+                self.failure_threshold,
+            )
+            action = (
+                IncidentAction.OPEN_OR_KEEP
+                if self.consecutive_failures >= self.failure_threshold
+                else None
+            )
+
         self.updated_at = datetime.now(timezone.utc).isoformat()
-        return self.state == MonitorState.DOWN
+        return action
 
     def pause(self) -> None:
         self.enabled = False
@@ -67,6 +79,9 @@ class Monitor:
             datetime.now(timezone.utc).timestamp() + self.interval_seconds
         )
         self.updated_at = datetime.now(timezone.utc).isoformat()
+
+    def schedule_next_check(self, now_epoch: float) -> None:
+        self.next_check_at = now_epoch + self.interval_seconds
 
     @classmethod
     def create(
@@ -118,7 +133,7 @@ class Monitor:
 
         self.updated_at = datetime.now(timezone.utc).isoformat()
 
-    def is_successful(self, outcome: HttpOutcome) -> bool:
+    def matches_expected_outcome(self, outcome: HttpOutcome) -> bool:
         return outcome.status_code == self.expected_status and outcome.failure_reason is None
 
     def _validate(self) -> None:

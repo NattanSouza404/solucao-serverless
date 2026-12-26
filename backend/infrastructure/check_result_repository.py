@@ -13,7 +13,7 @@ class DynamoCheckResultRepository(CheckResultRepository):
             os.environ.get("CHECK_RESULT_TABLE", "check-results-local")
         )
 
-    def save_check_result(self, result: CheckResult) -> bool:
+    def save_check_result_if_new(self, result: CheckResult) -> bool:
         item = {
             "id": result.id,
             "monitor_id": result.monitor_id,

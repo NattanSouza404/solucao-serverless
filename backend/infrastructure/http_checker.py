@@ -5,17 +5,20 @@ import ipaddress
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from domain.models.check import HttpOutcome, HttpChecker
+from domain.models.check import HttpOutcome
 from domain.models.url import Url
+from domain.models.monitor import Monitor
+from domain.repositories.http_checker import HttpChecker
 
 
 class UrlCheckingHttpChecker(HttpChecker):
-    def check(self, url: Url, timeout_seconds: int) -> HttpOutcome:
-        if not self._is_safe_target(url):
+
+    def check(self, monitor: Monitor) -> HttpOutcome:
+        if not self._is_safe_target(monitor.url):
             return HttpOutcome.unsafe_target()
 
         request = Request(
-            url.value,
+            monitor.url.value,
             method="GET",
             headers={
                 "User-Agent": "Serverless-Monitor/1.0"
@@ -25,7 +28,7 @@ class UrlCheckingHttpChecker(HttpChecker):
         started = time.monotonic()
 
         try:
-            with urlopen(request, timeout=timeout_seconds) as response:
+            with urlopen(request, timeout=monitor.timeout_seconds) as response:
                 response.read(64 * 1024)
 
                 return HttpOutcome(

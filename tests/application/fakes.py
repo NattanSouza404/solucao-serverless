@@ -1,4 +1,10 @@
-class FakeMonitorRepository:
+from domain.repositories.check_result_repository import CheckResultRepository
+from domain.repositories.incident_repository import IncidentRepository
+from domain.repositories.monitor_repository import MonitorRepository
+from domain.repositories.http_checker import HttpChecker
+from domain.repositories.job_queue import JobQueue
+
+class FakeMonitorRepository(MonitorRepository):
     def __init__(self):
         self.monitors = {}
 
@@ -18,11 +24,11 @@ class FakeMonitorRepository:
         return [m for m in self.monitors.values() if m.enabled and m.next_check_at <= now_epoch]
 
 
-class FakeCheckResultRepository:
+class FakeCheckResultRepository(CheckResultRepository):
     def __init__(self):
         self.checks = {}
 
-    def save_check_result(self, result):
+    def save_check_result_if_new(self, result):
         if result.id in self.checks:
             return False
         self.checks[result.id] = result
@@ -32,7 +38,7 @@ class FakeCheckResultRepository:
         return [r for r in self.checks.values() if r.monitor_id == monitor_id][:limit]
 
 
-class FakeIncidentRepository:
+class FakeIncidentRepository(IncidentRepository):
     def __init__(self):
         self.incidents = {}
 
@@ -48,7 +54,7 @@ class FakeIncidentRepository:
         return [i for i in self.incidents.values() if i.monitor_id == monitor_id]
 
 
-class FakeQueue:
+class FakeQueue(JobQueue):
     def __init__(self):
         self.jobs = []
 
@@ -56,9 +62,9 @@ class FakeQueue:
         self.jobs.append(job)
 
 
-class FakeChecker:
+class FakeChecker(HttpChecker):
     def __init__(self, outcome):
         self.outcome = outcome
 
-    def check(self, url, timeout_seconds):
+    def check(self, monitor):
         return self.outcome

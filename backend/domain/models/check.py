@@ -1,8 +1,6 @@
 from dataclasses import dataclass
-from typing import Optional, Protocol
 
-from domain.models.url import Url
-
+from typing import Optional
 
 @dataclass
 class HttpOutcome:
@@ -26,7 +24,3 @@ class CheckResult:
     success: bool
     outcome: HttpOutcome
 
-
-class HttpChecker(Protocol):
-    def check(self, url: Url, timeout_seconds: int) -> HttpOutcome:
-        ...

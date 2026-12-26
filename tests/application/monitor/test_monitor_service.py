@@ -106,7 +106,7 @@ def test_list_monitor_incidents(monitor_service, create_monitor_request):
 def test_list_monitor_checks(monitor_service, create_monitor_request):
     monitor = monitor_service.create(create_monitor_request)
 
-    monitor_service._check_result_repository.save_check_result(CheckResult(
+    monitor_service._check_result_repository.save_check_result_if_new(CheckResult(
         id="c1",
         monitor_id=monitor.id,
         timestamp="2026-01-01T00:00:00+00:00",
