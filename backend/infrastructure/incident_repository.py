@@ -1,29 +1,23 @@
 import os
 
-from boto3.dynamodb.conditions import Key
-
 from domain.models.incident import Incident, IncidentState
 from domain.repositories.incident_repository import IncidentRepository
-
 from infrastructure.aws_resources import DynamoTable
 
 
 class DynamoIncidentRepository(IncidentRepository):
-    
     def __init__(self, table: DynamoTable | None = None):
         self.table = table or DynamoTable(
             os.environ.get("INCIDENT_TABLE", "incidents-local")
         )
 
     def open_or_keep_incident(self, incident: Incident) -> None:
-        pk = f"MONITOR#{incident.monitor_id}"
-        existing = self.table.get_item(Key={"PK": pk, "SK": "INCIDENT#open"}).get("Item")
+        key = {"id": f"{incident.monitor_id}#open"}
+        existing = self.table.get_item(Key=key).get("Item")
         if existing and existing.get("state") == "OPEN":
             return
         item = {
-            "PK": pk,
-            "SK": "INCIDENT#open",
-            "id": "open",
+            "id": f"{incident.monitor_id}#open",
             "monitor_id": incident.monitor_id,
             "state": "OPEN",
             "opened_at": incident.opened_at,
@@ -33,7 +27,7 @@ class DynamoIncidentRepository(IncidentRepository):
         self.table.put_item(Item=item)
 
     def resolve_incident(self, monitor_id: str, resolved_at: str) -> None:
-        key = {"PK": f"MONITOR#{monitor_id}", "SK": "INCIDENT#open"}
+        key = {"id": f"{monitor_id}#open"}
         existing = self.table.get_item(Key=key).get("Item")
         if not existing or existing.get("state") != "OPEN":
             return
@@ -48,10 +42,12 @@ class DynamoIncidentRepository(IncidentRepository):
         )
 
     def list_incidents(self, monitor_id: str) -> list[Incident]:
-        response = self.table.query(
-            KeyConditionExpression=Key("PK").eq(f"MONITOR#{monitor_id}") & Key("SK").begins_with("INCIDENT#"),
-            ScanIndexForward=False,
+        response = self.table.scan(
+            FilterExpression="monitor_id = :mid",
+            ExpressionAttributeValues={":mid": monitor_id},
         )
+        items = self.table.from_items(response)
+        items.sort(key=lambda x: x.get("opened_at", ""), reverse=True)
         return [
             Incident(
                 id=item["id"],
@@ -61,5 +57,5 @@ class DynamoIncidentRepository(IncidentRepository):
                 resolved_at=item.get("resolved_at"),
                 failure_count=int(item.get("failure_count", 0)),
             )
-            for item in self.table.from_items(response)
+            for item in items
         ]

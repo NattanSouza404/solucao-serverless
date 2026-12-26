@@ -1,13 +1,11 @@
 import os
 from decimal import Decimal
 
-from boto3.dynamodb.conditions import Key
-
 from domain.models.monitor import Monitor, MonitorState
 from domain.models.url import Url
 from domain.repositories.monitor_repository import MonitorRepository
-
 from infrastructure.aws_resources import DynamoTable
+
 
 class DynamoMonitorRepository(MonitorRepository):
     def __init__(self, table=None):
@@ -16,26 +14,15 @@ class DynamoMonitorRepository(MonitorRepository):
         )
 
     def list_monitors(self) -> list[Monitor]:
-        response = self.table.scan(
-            FilterExpression="begins_with(PK, :pk) AND SK = :sk",
-            ExpressionAttributeValues={":pk": "MONITOR#", ":sk": "METADATA"},
-        )
-        
+        response = self.table.scan()
         return [self._monitor(item) for item in self.table.from_items(response)]
 
     def get_monitor(self, monitor_id: str) -> Monitor | None:
-        item = self.table.get_item(
-            Key={"PK": f"MONITOR#{monitor_id}", "SK": "METADATA"}
-        ).get("Item")
-
+        item = self.table.get_item(Key={"id": monitor_id}).get("Item")
         return self._monitor(item) if item else None
 
     def save_monitor(self, monitor: Monitor) -> None:
         item = {
-            "PK": f"MONITOR#{monitor.id}",
-            "SK": "METADATA",
-            "GSI1PK": "ENABLED" if monitor.enabled else "DISABLED",
-            "GSI1SK": Decimal(str(monitor.next_check_at)),
             "id": monitor.id,
             "name": monitor.name,
             "url": monitor.url.value,
@@ -53,20 +40,13 @@ class DynamoMonitorRepository(MonitorRepository):
         self.table.put_item(Item=item)
 
     def delete_monitor(self, monitor_id: str) -> None:
-        pk = f"MONITOR#{monitor_id}"
-        self.table.delete_item(Key={"PK": pk, "SK": "METADATA"})
-        response = self.table.query(KeyConditionExpression=Key("PK").eq(pk))
-
-        for item in self.table.from_items(response):
-            if item["SK"] != "METADATA":
-                self.table.delete_item(Key={"PK": pk, "SK": item["SK"]})
+        self.table.delete_item(Key={"id": monitor_id})
 
     def due_monitors(self, now_epoch: float) -> list[Monitor]:
-        response = self.table.query(
-            IndexName="EnabledNextCheckIndex",
-            KeyConditionExpression=Key("GSI1PK").eq("ENABLED") & Key("GSI1SK").lte(Decimal(str(now_epoch))),
-        )
-        return [self._monitor(item) for item in self.table.from_items(response)]
+        return [
+            m for m in self.list_monitors()
+            if m.enabled and m.next_check_at <= now_epoch
+        ]
 
     def _monitor(self, item: dict) -> Monitor:
         return Monitor(
