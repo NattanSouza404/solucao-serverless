@@ -1,5 +1,5 @@
 module "monitoring" {
-  source      = "../../modules/monitoring"
+  source      = "../../"
   environment = "dev"
 
   account_id       = "000000000000"

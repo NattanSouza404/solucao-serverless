@@ -1,5 +1,5 @@
 module "dynamodb" {
-  source      = "../dynamodb"
+  source      = "./modules/dynamodb"
   environment = var.environment
 
   tables = local.tables
@@ -7,12 +7,12 @@ module "dynamodb" {
 }
 
 module "check_queue" {
-  source     = "../sqs"
+  source     = "./modules/sqs"
   queue_name = "${local.project}-checks-${var.environment}"
 }
 
 module "iam_lambda" {
-  source    = "../iam"
+  source    = "./modules/iam"
   role_name = "${local.project}-lambda-role-${var.environment}"
 
   environment = var.environment
@@ -21,7 +21,7 @@ module "iam_lambda" {
 }
 
 module "lambda" {
-  source   = "../lambda"
+  source   = "./modules/lambda"
   for_each = local.lambdas
 
   function_name = "${local.project}-${each.value.name}-${var.environment}"
@@ -40,7 +40,7 @@ module "lambda" {
 }
 
 module "api_gateway" {
-  source = "../api_gateway"
+  source = "./modules/api_gateway"
 
   environment          = var.environment
   stage_name           = var.environment
@@ -49,7 +49,7 @@ module "api_gateway" {
 }
 
 module "dispatcher_schedule" {
-  source = "../eventbridge_schedule"
+  source = "./modules/eventbridge_schedule"
 
   name                 = "${local.project}-dispatcher-${var.environment}"
   schedule_expression  = "rate(1 minute)"
