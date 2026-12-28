@@ -1,5 +1,3 @@
-from datetime import datetime, timezone
-
 from domain.models.check import CheckResult
 from domain.models.monitor import Monitor, IncidentAction
 from domain.models.incident import Incident

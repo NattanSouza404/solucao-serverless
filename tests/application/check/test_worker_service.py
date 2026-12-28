@@ -1,7 +1,6 @@
 from application.check.worker_service import WorkerService
 from domain.models.check import CheckResult
-from domain.models.monitor import Monitor
-from domain.models.url import Url
+from domain.models.monitor import Monitor, Url
 from domain.repositories.check_queue import CheckJob
 
 from tests.application.fakes import (

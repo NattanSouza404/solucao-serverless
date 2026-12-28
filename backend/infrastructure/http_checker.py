@@ -6,8 +6,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 from domain.models.check import CheckResult
-from domain.models.url import Url
-from domain.models.monitor import Monitor
+from domain.models.monitor import Monitor, Url
 from domain.repositories.http_checker import HttpChecker
 
 

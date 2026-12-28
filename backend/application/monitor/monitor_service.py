@@ -1,7 +1,6 @@
 from __future__ import annotations
 
-from domain.models.monitor import Monitor
-from domain.models.url import Url
+from domain.models.monitor import Monitor, Url
 from domain.repositories.check_result_repository import CheckResultRepository
 from domain.repositories.incident_repository import IncidentRepository
 from domain.repositories.monitor_repository import MonitorRepository
