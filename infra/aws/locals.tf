@@ -52,9 +52,11 @@ locals {
         local.aws_endpoint_env
       )
 
-      sqs_trigger = {
-        queue_arn  = module.check_queue.queue_arn
-        batch_size = 10
+      sqs_triggers = {
+        checks = {
+          queue_arn  = module.check_queue.queue_arn
+          batch_size = 10
+        }
       }
     }
   }

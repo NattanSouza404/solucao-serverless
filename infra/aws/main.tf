@@ -30,13 +30,8 @@ module "lambda" {
   role_arn      = module.iam_lambda.role_arn
 
   environment_variables = each.value.environment_variables
-  
-  sqs_triggers = {
-    checks = {
-      queue_arn  = module.check_queue.queue_arn
-      batch_size = 10
-    }
-  }
+
+  sqs_triggers = lookup(each.value, "sqs_triggers", {})
 }
 
 module "api_gateway" {
