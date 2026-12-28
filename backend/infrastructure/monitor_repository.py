@@ -1,8 +1,8 @@
 import os
+from dataclasses import dataclass
 from decimal import Decimal
 
-from domain.models.monitor import Monitor, MonitorState
-from domain.models.url import Url
+from domain.models.monitor import Monitor, MonitorState, Url
 from domain.repositories.monitor_repository import MonitorRepository
 from infrastructure.aws_resources import DynamoTable
 
@@ -15,29 +15,14 @@ class DynamoMonitorRepository(MonitorRepository):
 
     def list_monitors(self) -> list[Monitor]:
         response = self.table.scan()
-        return [self._monitor(item) for item in self.table.from_items(response)]
+        return [MonitorDataModel.from_item(item).to_domain() for item in self.table.from_items(response)]
 
     def get_monitor(self, monitor_id: str) -> Monitor | None:
         item = self.table.get_item(Key={"id": monitor_id}).get("Item")
-        return self._monitor(item) if item else None
+        return MonitorDataModel.from_item(item).to_domain() if item else None
 
     def save_monitor(self, monitor: Monitor) -> None:
-        item = {
-            "id": monitor.id,
-            "name": monitor.name,
-            "url": monitor.url.value,
-            "interval_seconds": monitor.interval_seconds,
-            "timeout_seconds": monitor.timeout_seconds,
-            "expected_status": monitor.expected_status,
-            "failure_threshold": monitor.failure_threshold,
-            "state": monitor.state.value,
-            "enabled": monitor.enabled,
-            "consecutive_failures": monitor.consecutive_failures,
-            "next_check_at": Decimal(str(monitor.next_check_at)),
-            "created_at": monitor.created_at,
-            "updated_at": monitor.updated_at,
-        }
-        self.table.put_item(Item=item)
+        self.table.put_item(Item=MonitorDataModel.from_domain(monitor).to_item())
 
     def delete_monitor(self, monitor_id: str) -> None:
         self.table.delete_item(Key={"id": monitor_id})
@@ -48,19 +33,89 @@ class DynamoMonitorRepository(MonitorRepository):
             if m.enabled and m.next_check_at <= now_epoch
         ]
 
-    def _monitor(self, item: dict) -> Monitor:
-        return Monitor(
+
+@dataclass
+class MonitorDataModel:
+    id: str
+    name: str
+    url: str
+    interval_seconds: int
+    timeout_seconds: int
+    expected_status: int
+    failure_threshold: int
+    state: str
+    enabled: bool
+    consecutive_failures: int
+    next_check_at: float
+    created_at: str
+    updated_at: str
+
+    @classmethod
+    def from_domain(cls, monitor: Monitor) -> "MonitorDataModel":
+        return cls(
+            id=monitor.id,
+            name=monitor.name,
+            url=monitor.url.value,
+            interval_seconds=monitor.interval_seconds,
+            timeout_seconds=monitor.timeout_seconds,
+            expected_status=monitor.expected_status,
+            failure_threshold=monitor.failure_threshold,
+            state=monitor.state.value,
+            enabled=monitor.enabled,
+            consecutive_failures=monitor.consecutive_failures,
+            next_check_at=monitor.next_check_at,
+            created_at=monitor.created_at,
+            updated_at=monitor.updated_at,
+        )
+
+    @classmethod
+    def from_item(cls, item: dict) -> "MonitorDataModel":
+        return cls(
             id=item["id"],
             name=item["name"],
-            url=Url(item["url"]),
+            url=item["url"],
             interval_seconds=int(item["interval_seconds"]),
             timeout_seconds=int(item["timeout_seconds"]),
             expected_status=int(item["expected_status"]),
             failure_threshold=int(item["failure_threshold"]),
-            state=MonitorState(item["state"]),
+            state=item["state"],
             enabled=bool(item["enabled"]),
             consecutive_failures=int(item["consecutive_failures"]),
             next_check_at=float(item["next_check_at"]),
             created_at=item["created_at"],
             updated_at=item["updated_at"],
+        )
+
+    def to_item(self) -> dict:
+        return {
+            "id": self.id,
+            "name": self.name,
+            "url": self.url,
+            "interval_seconds": self.interval_seconds,
+            "timeout_seconds": self.timeout_seconds,
+            "expected_status": self.expected_status,
+            "failure_threshold": self.failure_threshold,
+            "state": self.state,
+            "enabled": self.enabled,
+            "consecutive_failures": self.consecutive_failures,
+            "next_check_at": Decimal(str(self.next_check_at)),
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+    def to_domain(self) -> Monitor:
+        return Monitor(
+            id=self.id,
+            name=self.name,
+            url=Url(self.url),
+            interval_seconds=self.interval_seconds,
+            timeout_seconds=self.timeout_seconds,
+            expected_status=self.expected_status,
+            failure_threshold=self.failure_threshold,
+            state=MonitorState(self.state),
+            enabled=self.enabled,
+            consecutive_failures=self.consecutive_failures,
+            next_check_at=self.next_check_at,
+            created_at=self.created_at,
+            updated_at=self.updated_at,
         )
