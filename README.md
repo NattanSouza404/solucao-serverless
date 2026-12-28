@@ -1,5 +1,7 @@
 # Serverless Monitor
 
+Plataforma serverless de monitoramento de websites e APIs.
+
 ## Ambiente Python (`.venv`)
 
 ```bash

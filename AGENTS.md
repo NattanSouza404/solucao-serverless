@@ -1,9 +1,9 @@
-# AGENTS.md
+# Instruções
 
-Plataforma serverless de monitoramento de websites e APIs.
+Consulte o README.md para entender o projeto antes de realizar alterações.
 
 ## Princípios
 - **Simplicidade:** Código enxuto, direto e funcional. Sem overengineering, abstrações desnecessárias ou dependências supérfluas.
 - **Escopo estrito:** Não invente regras, recursos ou infraestrutura extras sem alinhar antes.
-- **Ambiente local por padrão:** Não interaja com a AWS real sem confirmação explícita.
+- **Ambiente local por padrão:** Nunca interaja com a AWS real ou altere o ambiente local sem confirmação explícita.
 - **Comunicação direta:** Apresente mudanças de forma concisa.
