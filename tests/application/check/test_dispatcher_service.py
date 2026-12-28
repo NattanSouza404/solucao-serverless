@@ -14,8 +14,8 @@ def test_dispatcher_schedules_due_monitor(dispatcher_service):
     dispatched = dispatcher_service.dispatch(20)
 
     assert dispatched == 1
-    assert len(dispatcher_service._job_queue.jobs) == 1
-    assert dispatcher_service._job_queue.jobs[0].monitor_id == monitor.id
+    assert len(dispatcher_service._check_queue.jobs) == 1
+    assert dispatcher_service._check_queue.jobs[0].monitor_id == monitor.id
 
 
 @fixture

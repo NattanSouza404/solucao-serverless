@@ -13,9 +13,16 @@ class IncidentState(str, Enum):
 @dataclass
 class Incident:
     monitor_id: str
-    state: IncidentState
     opened_at: str
     
     id: str = field(default_factory=lambda: str(uuid.uuid4()))
     resolved_at: Optional[str] = None
     failure_count: int = 0
+
+    @property
+    def state(self) -> IncidentState:
+        return (
+            IncidentState.RESOLVED
+            if self.resolved_at is not None
+            else IncidentState.OPEN
+        )

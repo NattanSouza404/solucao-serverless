@@ -2,7 +2,7 @@ from domain.repositories.check_result_repository import CheckResultRepository
 from domain.repositories.incident_repository import IncidentRepository
 from domain.repositories.monitor_repository import MonitorRepository
 from domain.repositories.http_checker import HttpChecker
-from domain.repositories.job_queue import JobQueue
+from domain.repositories.check_queue import CheckQueue
 
 class FakeMonitorRepository(MonitorRepository):
     def __init__(self):
@@ -54,7 +54,7 @@ class FakeIncidentRepository(IncidentRepository):
         return [i for i in self.incidents.values() if i.monitor_id == monitor_id]
 
 
-class FakeQueue(JobQueue):
+class FakeQueue(CheckQueue):
     def __init__(self):
         self.jobs = []
 
@@ -63,8 +63,8 @@ class FakeQueue(JobQueue):
 
 
 class FakeChecker(HttpChecker):
-    def __init__(self, outcome):
-        self.outcome = outcome
+    def __init__(self, check_result):
+        self.check_result = check_result
 
     def check(self, monitor):
-        return self.outcome
+        return self.check_result

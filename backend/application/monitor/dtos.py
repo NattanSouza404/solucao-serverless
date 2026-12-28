@@ -95,10 +95,10 @@ class CheckResponse:
             id=result.id,
             monitor_id=result.monitor_id,
             timestamp=result.timestamp,
-            status_code=result.outcome.status_code,
-            response_time_ms=result.outcome.response_time_ms,
+            status_code=result.status_code,
+            response_time_ms=result.response_time_ms,
             success=result.success,
-            failure_reason=result.outcome.failure_reason,
+            failure_reason=result.failure_reason,
         )
 
     def to_dict(self) -> dict:
@@ -127,7 +127,7 @@ class IncidentResponse:
         return cls(
             id=incident.id,
             monitor_id=incident.monitor_id,
-            state=incident.state.value,
+            state=incident.state,
             opened_at=incident.opened_at,
             resolved_at=incident.resolved_at,
             failure_count=incident.failure_count,

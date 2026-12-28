@@ -2,7 +2,7 @@ import os
 
 from botocore.exceptions import ClientError
 
-from domain.models.check import CheckResult, HttpOutcome
+from domain.models.check import CheckResult
 from domain.repositories.check_result_repository import CheckResultRepository
 from infrastructure.aws_resources import DynamoTable
 
@@ -18,10 +18,10 @@ class DynamoCheckResultRepository(CheckResultRepository):
             "id": result.id,
             "monitor_id": result.monitor_id,
             "timestamp": result.timestamp,
-            "status_code": result.outcome.status_code,
-            "response_time_ms": result.outcome.response_time_ms,
+            "status_code": result.status_code,
+            "response_time_ms": result.response_time_ms,
             "success": result.success,
-            "failure_reason": result.outcome.failure_reason,
+            "failure_reason": result.failure_reason,
         }
         try:
             self.table.put_item(
@@ -53,11 +53,10 @@ class DynamoCheckResultRepository(CheckResultRepository):
                 monitor_id=item["monitor_id"],
                 timestamp=item["timestamp"],
                 success=bool(item["success"]),
-                outcome=HttpOutcome(
-                    status_code=int(item["status_code"]) if item.get("status_code") is not None else None,
-                    response_time_ms=int(item["response_time_ms"]),
-                    failure_reason=item.get("failure_reason"),
-                ),
+                status_code=int(item["status_code"]) if item.get("status_code") is not None else None,
+                response_time_ms=int(item["response_time_ms"]),
+                failure_reason=item.get("failure_reason")
+                
             )
             for item in items[:limit]
         ]

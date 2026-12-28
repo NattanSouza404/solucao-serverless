@@ -12,8 +12,13 @@ pip install -r requirements-dev.txt
 
 ```bash
 docker compose up -d
-cd infra/aws/environments/dev
-./build-and-apply.sh
+cd infra
+./build-backend.sh
+
+cd aws/environments/dev
+
+terraform init
+terraform apply
 ```
 
 ## Frontend

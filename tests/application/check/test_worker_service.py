@@ -1,8 +1,8 @@
 from application.check.worker_service import WorkerService
-from domain.models.check import HttpOutcome
+from domain.models.check import CheckResult
 from domain.models.monitor import Monitor
 from domain.models.url import Url
-from domain.repositories.job_queue import CheckJob
+from domain.repositories.check_queue import CheckJob
 
 from tests.application.fakes import (
     FakeCheckResultRepository,
@@ -18,7 +18,6 @@ def test_duplicate_job_does_not_duplicate_check(worker_service):
     worker_service._monitor_repo.save_monitor(monitor)
 
     job = CheckJob(
-        job_id="job-1",
         monitor_id="m1",
         timeout_seconds=5
     )
@@ -35,5 +34,12 @@ def worker_service():
         FakeMonitorRepository(),
         FakeCheckResultRepository(),
         FakeIncidentRepository(),
-        FakeChecker(HttpOutcome(200, 15, None))
+        FakeChecker(
+            CheckResult(
+                monitor_id="ID",
+                status_code=200,
+                response_time_ms=15,
+                failure_reason=None
+            )
+        )
     )

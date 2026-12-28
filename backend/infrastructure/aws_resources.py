@@ -2,7 +2,7 @@ import json
 import os
 from dataclasses import asdict, is_dataclass
 from typing import Any, cast, TYPE_CHECKING
-from domain.repositories.job_queue import CheckJob
+from domain.repositories.check_queue import CheckJob
 
 import boto3
 
@@ -52,7 +52,6 @@ class SqsQueue:
 
         if ".fifo" in self.queue_url:
             params["MessageGroupId"] = "monitor-checks"
-            params["MessageDeduplicationId"] = job.job_id
 
         self.client.send_message(**params)
 

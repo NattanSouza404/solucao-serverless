@@ -5,7 +5,7 @@ import ipaddress
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from domain.models.check import HttpOutcome
+from domain.models.check import CheckResult
 from domain.models.url import Url
 from domain.models.monitor import Monitor
 from domain.repositories.http_checker import HttpChecker
@@ -13,43 +13,45 @@ from domain.repositories.http_checker import HttpChecker
 
 class UrlCheckingHttpChecker(HttpChecker):
 
-    def check(self, monitor: Monitor) -> HttpOutcome:
+    def check(self, monitor: Monitor) -> CheckResult:
         if not self._is_safe_target(monitor.url):
-            return HttpOutcome.unsafe_target()
+            return CheckResult(
+                monitor_id=monitor.id,
+                failure_reason="unsafe_target"
+            )
+
+        result = CheckResult(monitor.id)
+        result.start_check()
 
         request = Request(
             monitor.url.value,
             method="GET",
-            headers={
-                "User-Agent": "Serverless-Monitor/1.0"
-            },
+            headers={"User-Agent": "Serverless-Monitor/1.0"},
         )
 
-        started = time.monotonic()
+        status_code: int | None = None
+        failure_reason: str | None = None
 
         try:
             with urlopen(request, timeout=monitor.timeout_seconds) as response:
                 response.read(64 * 1024)
-
-                return HttpOutcome(
-                    status_code=response.status,
-                    response_time_ms=self._elapsed_ms(started),
-                    failure_reason=None,
-                )
+                status_code = response.status
 
         except HTTPError as error:
-            return HttpOutcome(
-                status_code=error.code,
-                response_time_ms=self._elapsed_ms(started),
-                failure_reason=f"http_{error.code}",
-            )
+            status_code = error.code
+            failure_reason = f"http_{error.code}"
 
         except (URLError, TimeoutError, OSError) as error:
-            return HttpOutcome(
-                status_code=None,
-                response_time_ms=self._elapsed_ms(started),
-                failure_reason=str(error),
+            failure_reason = str(error)
+
+        finally:
+            result.finish_check(
+                status_code=status_code,
+                expected_status=monitor.expected_status,
+                failure_reason=failure_reason
             )
+
+        return result
 
     @staticmethod
     def _is_safe_target(url: Url) -> bool:

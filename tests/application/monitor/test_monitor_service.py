@@ -6,7 +6,7 @@ from application.monitor.monitor_service import (
     MonitorService,
     UpdateMonitorRequest,
 )
-from domain.models.check import CheckResult, HttpOutcome
+from domain.models.check import CheckResult
 from domain.models.incident import Incident, IncidentState
 from tests.application.fakes import (
     FakeCheckResultRepository,
@@ -91,7 +91,6 @@ def test_list_monitor_incidents(monitor_service, create_monitor_request):
     monitor_service._incident_repository.open_or_keep_incident(Incident(
         id="i1",
         monitor_id=monitor.id,
-        state=IncidentState.OPEN,
         opened_at="2026-01-01T00:00:00+00:00",
     ))
 
@@ -111,7 +110,8 @@ def test_list_monitor_checks(monitor_service, create_monitor_request):
         monitor_id=monitor.id,
         timestamp="2026-01-01T00:00:00+00:00",
         success=True,
-        outcome=HttpOutcome(status_code=200, response_time_ms=12),
+        status_code=200,
+        response_time_ms=12
     ))
 
     checks = monitor_service.checks(monitor.id)
