@@ -2,6 +2,8 @@ from domain.ports.check_queue import CheckQueue, CheckJob
 from domain.ports.monitor_repository import MonitorRepository
 
 class DispatcherService:
+    """Responsible for registrating monitors that should be checked"""
+
     def __init__(self, repo: MonitorRepository, queue: CheckQueue):
         self._monitor_repository = repo
         self._check_queue = queue

@@ -5,30 +5,17 @@ from aws_lambda_powertools.event_handler.exceptions import (
     BadRequestError,
     NotFoundError,
 )
-from infrastructure.monitor_repository import DynamoMonitorRepository
-from infrastructure.check_result_repository import DynamoCheckResultRepository
-from infrastructure.incident_repository import DynamoIncidentRepository
-from application.monitor.monitor_service import (
-    CreateMonitorRequest,
-    MonitorService,
-    UpdateMonitorRequest,
-)
+from presentation.dependencies import monitor_service
+from application.monitor.dtos import CreateMonitorRequest, UpdateMonitorRequest
 
 logger = Logger()
 tracer = Tracer()
 app = APIGatewayRestResolver(cors=CORSConfig(allow_origin="*", allow_headers=["Content-Type"], max_age=300))
 
-use_cases = MonitorService(
-    DynamoMonitorRepository(),
-    DynamoCheckResultRepository(),
-    DynamoIncidentRepository(),
-)
-
-
 @app.get("/monitors")
 @tracer.capture_method
 def list_monitors():
-    return [item.to_dict() for item in use_cases.list()]
+    return [item.to_dict() for item in monitor_service.list()]
 
 
 @app.post("/monitors")
@@ -36,7 +23,7 @@ def list_monitors():
 def create_monitor():
     body = app.current_event.json_body or {}
     try:
-        monitor = use_cases.create(CreateMonitorRequest(
+        monitor = monitor_service.create(CreateMonitorRequest(
             name=body.get("name", ""),
             url=body.get("url", ""),
             interval_seconds=body.get("interval_seconds"),
@@ -52,7 +39,7 @@ def create_monitor():
 @app.get("/monitors/<monitor_id>")
 @tracer.capture_method
 def get_monitor(monitor_id):
-    monitor = use_cases.get(monitor_id)
+    monitor = monitor_service.get(monitor_id)
     if not monitor:
         raise NotFoundError("Monitor not found")
     return monitor.to_dict()
@@ -63,7 +50,7 @@ def get_monitor(monitor_id):
 def update_monitor(monitor_id):
     body = app.current_event.json_body or {}
     try:
-        monitor = use_cases.update(monitor_id, UpdateMonitorRequest(
+        monitor = monitor_service.update(monitor_id, UpdateMonitorRequest(
             name=body.get("name"),
             url=body.get("url"),
             interval_seconds=body.get("interval_seconds"),
@@ -81,7 +68,7 @@ def update_monitor(monitor_id):
 @app.post("/monitors/<monitor_id>/enable")
 @tracer.capture_method
 def enable_monitor(monitor_id):
-    monitor = use_cases.set_enabled(monitor_id, True)
+    monitor = monitor_service.set_enabled(monitor_id, True)
     if not monitor:
         raise NotFoundError("Monitor not found")
     return monitor.to_dict()
@@ -90,7 +77,7 @@ def enable_monitor(monitor_id):
 @app.post("/monitors/<monitor_id>/disable")
 @tracer.capture_method
 def disable_monitor(monitor_id):
-    monitor = use_cases.set_enabled(monitor_id, False)
+    monitor = monitor_service.set_enabled(monitor_id, False)
     if not monitor:
         raise NotFoundError("Monitor not found")
     return monitor.to_dict()
@@ -99,7 +86,7 @@ def disable_monitor(monitor_id):
 @app.delete("/monitors/<monitor_id>")
 @tracer.capture_method
 def delete_monitor(monitor_id):
-    if not use_cases.delete(monitor_id):
+    if not monitor_service.delete(monitor_id):
         raise NotFoundError("Monitor not found")
     return {"deleted": True}
 
@@ -108,17 +95,17 @@ def delete_monitor(monitor_id):
 @tracer.capture_method
 def list_checks(monitor_id):
     limit = 100
-    if not use_cases.get(monitor_id):
+    if not monitor_service.get(monitor_id):
         raise NotFoundError("Monitor not found")
-    return [item.to_dict() for item in use_cases.checks(monitor_id, limit)]
+    return [item.to_dict() for item in monitor_service.checks(monitor_id, limit)]
 
 
 @app.get("/monitors/<monitor_id>/incidents")
 @tracer.capture_method
 def list_incidents(monitor_id):
-    if not use_cases.get(monitor_id):
+    if not monitor_service.get(monitor_id):
         raise NotFoundError("Monitor not found")
-    return [item.to_dict() for item in use_cases.incidents(monitor_id)]
+    return [item.to_dict() for item in monitor_service.incidents(monitor_id)]
 
 
 @logger.inject_lambda_context

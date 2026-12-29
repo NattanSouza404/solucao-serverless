@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from domain.models.monitor import Monitor, MonitorState, Url
-from infrastructure.monitor_repository import MonitorDataModel
+from infrastructure.aws.monitor_repository import MonitorDataModel
 
 def test_monitor_datamodel_round_trip():
     monitor = Monitor(

@@ -5,7 +5,7 @@ from botocore.exceptions import ClientError
 
 from domain.models.check import CheckResult
 from domain.ports.check_result_repository import CheckResultRepository
-from infrastructure.aws_resources import DynamoTable
+from infrastructure.aws.aws_resources import DynamoTable
 
 class DynamoCheckResultRepository(CheckResultRepository):
     def __init__(self, table: DynamoTable | None = None):

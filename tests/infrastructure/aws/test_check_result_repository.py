@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from domain.models.check import CheckResult
-from infrastructure.check_result_repository import CheckResultDataModel
+from infrastructure.aws.check_result_repository import CheckResultDataModel
 
 def test_check_result_datamodel_round_trip():
     result = CheckResult(

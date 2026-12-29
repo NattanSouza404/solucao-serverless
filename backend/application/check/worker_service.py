@@ -9,6 +9,8 @@ from domain.ports.http_checker import HttpChecker
 
 
 class WorkerService:
+    """Responsible for checking monitors and handling incidents"""
+
     def __init__(
         self,
         monitor_repository: MonitorRepository,

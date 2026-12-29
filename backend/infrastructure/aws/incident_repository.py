@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from domain.models.incident import Incident
 from domain.ports.incident_repository import IncidentRepository
-from infrastructure.aws_resources import DynamoTable
+from infrastructure.aws.aws_resources import DynamoTable
 
 
 class DynamoIncidentRepository(IncidentRepository):

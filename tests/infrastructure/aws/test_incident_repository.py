@@ -1,5 +1,5 @@
 from domain.models.incident import Incident
-from infrastructure.incident_repository import IncidentDataModel
+from infrastructure.aws.incident_repository import IncidentDataModel
 
 def test_incident_datamodel_round_trip_open_incident():
     incident = Incident(

@@ -6,9 +6,14 @@ locals {
 
   project = "monitoring"
 
-  aws_endpoint_env = var.aws_endpoint_url != null ? {
-    AWS_ENDPOINT_URL = var.aws_endpoint_url
-  } : {}
+  common_environment_variables = merge(
+    {
+      INFRASTRUCTURE_PROVIDER = "AWS"
+    },
+    var.aws_endpoint_url != null ? {
+      AWS_ENDPOINT_URL = var.aws_endpoint_url
+    } : {}
+  )
 
   lambdas = {
     api = {
@@ -16,13 +21,13 @@ locals {
       handler = "presentation.monitor_api.handler"
 
       environment_variables = merge(
+        local.common_environment_variables,
         {
           MONITOR_TABLE      = module.dynamodb.table_names["monitors"]
           CHECK_RESULT_TABLE = module.dynamodb.table_names["check-results"]
           INCIDENT_TABLE     = module.dynamodb.table_names["incidents"]
           CHECK_QUEUE_URL    = module.check_queue.queue_url
         },
-        local.aws_endpoint_env
       )
     }
 
@@ -31,11 +36,11 @@ locals {
       handler = "presentation.dispatcher.handler"
 
       environment_variables = merge(
+        local.common_environment_variables,
         {
           MONITOR_TABLE   = module.dynamodb.table_names["monitors"]
           CHECK_QUEUE_URL = module.check_queue.queue_url
         },
-        local.aws_endpoint_env
       )
     }
 
@@ -44,12 +49,12 @@ locals {
       handler = "presentation.worker.handler"
 
       environment_variables = merge(
+        local.common_environment_variables,
         {
           MONITOR_TABLE      = module.dynamodb.table_names["monitors"]
           CHECK_RESULT_TABLE = module.dynamodb.table_names["check-results"]
           INCIDENT_TABLE     = module.dynamodb.table_names["incidents"]
         },
-        local.aws_endpoint_env
       )
 
       sqs_triggers = {

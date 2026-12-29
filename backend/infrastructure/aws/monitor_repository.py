@@ -4,7 +4,7 @@ from decimal import Decimal
 
 from domain.models.monitor import Monitor, MonitorState, Url
 from domain.ports.monitor_repository import MonitorRepository
-from infrastructure.aws_resources import DynamoTable
+from infrastructure.aws.aws_resources import DynamoTable
 
 
 class DynamoMonitorRepository(MonitorRepository):
