@@ -1,4 +1,3 @@
-import time
 import socket
 import ipaddress
 
@@ -75,7 +74,3 @@ class UrlCheckingHttpChecker(HttpChecker):
             return True
         except (socket.gaierror, ValueError):
             return False
-
-    @staticmethod
-    def _elapsed_ms(started: float) -> int:
-        return int((time.monotonic() - started) * 1000)
