@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from botocore.exceptions import ClientError
 
 from domain.models.check import CheckResult
-from domain.repositories.check_result_repository import CheckResultRepository
+from domain.ports.check_result_repository import CheckResultRepository
 from infrastructure.aws_resources import DynamoTable
 
 class DynamoCheckResultRepository(CheckResultRepository):

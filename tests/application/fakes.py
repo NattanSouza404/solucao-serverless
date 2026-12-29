@@ -1,8 +1,8 @@
-from domain.repositories.check_result_repository import CheckResultRepository
-from domain.repositories.incident_repository import IncidentRepository
-from domain.repositories.monitor_repository import MonitorRepository
-from domain.repositories.http_checker import HttpChecker
-from domain.repositories.check_queue import CheckQueue
+from domain.ports.check_result_repository import CheckResultRepository
+from domain.ports.incident_repository import IncidentRepository
+from domain.ports.monitor_repository import MonitorRepository
+from domain.ports.http_checker import HttpChecker
+from domain.ports.check_queue import CheckQueue
 
 class FakeMonitorRepository(MonitorRepository):
     def __init__(self):

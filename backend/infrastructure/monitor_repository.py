@@ -3,7 +3,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from domain.models.monitor import Monitor, MonitorState, Url
-from domain.repositories.monitor_repository import MonitorRepository
+from domain.ports.monitor_repository import MonitorRepository
 from infrastructure.aws_resources import DynamoTable
 
 

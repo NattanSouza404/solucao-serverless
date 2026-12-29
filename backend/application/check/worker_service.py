@@ -1,11 +1,11 @@
 from domain.models.check import CheckResult
 from domain.models.monitor import Monitor, IncidentAction
 from domain.models.incident import Incident
-from domain.repositories.check_result_repository import CheckResultRepository
-from domain.repositories.incident_repository import IncidentRepository
-from domain.repositories.check_queue import CheckJob
-from domain.repositories.monitor_repository import MonitorRepository
-from domain.repositories.http_checker import HttpChecker
+from domain.ports.check_result_repository import CheckResultRepository
+from domain.ports.incident_repository import IncidentRepository
+from domain.ports.check_queue import CheckJob
+from domain.ports.monitor_repository import MonitorRepository
+from domain.ports.http_checker import HttpChecker
 
 
 class WorkerService:

@@ -7,7 +7,7 @@ from urllib.request import Request, urlopen
 
 from domain.models.check import CheckResult
 from domain.models.monitor import Monitor, Url
-from domain.repositories.http_checker import HttpChecker
+from domain.ports.http_checker import HttpChecker
 
 
 class UrlCheckingHttpChecker(HttpChecker):

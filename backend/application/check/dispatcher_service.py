@@ -1,5 +1,5 @@
-from domain.repositories.check_queue import CheckQueue, CheckJob
-from domain.repositories.monitor_repository import MonitorRepository
+from domain.ports.check_queue import CheckQueue, CheckJob
+from domain.ports.monitor_repository import MonitorRepository
 
 class DispatcherService:
     def __init__(self, repo: MonitorRepository, queue: CheckQueue):

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 from domain.models.monitor import Monitor, Url
-from domain.repositories.check_result_repository import CheckResultRepository
-from domain.repositories.incident_repository import IncidentRepository
-from domain.repositories.monitor_repository import MonitorRepository
+from domain.ports.check_result_repository import CheckResultRepository
+from domain.ports.incident_repository import IncidentRepository
+from domain.ports.monitor_repository import MonitorRepository
 
 from .dtos import (
     CreateMonitorRequest,
