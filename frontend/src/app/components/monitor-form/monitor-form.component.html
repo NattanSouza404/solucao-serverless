@@ -1,0 +1,95 @@
+<section class="mb-6 rounded-lg border border-slate-200 bg-white p-5">
+  <h2 class="mb-4 text-lg font-semibold text-slate-900">Novo Monitor</h2>
+  <form (ngSubmit)="onSubmit()" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div>
+      <label for="name" class="mb-1 block text-xs font-medium text-slate-700">Nome *</label>
+      <input
+        id="name"
+        name="name"
+        [(ngModel)]="name"
+        placeholder="Ex: API Produção"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      />
+    </div>
+
+    <div>
+      <label for="url" class="mb-1 block text-xs font-medium text-slate-700">URL *</label>
+      <input
+        id="url"
+        name="url"
+        [(ngModel)]="url"
+        placeholder="https://exemplo.com/health"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      />
+    </div>
+
+    <div>
+      <label for="method" class="mb-1 block text-xs font-medium text-slate-700">Método</label>
+      <select
+        id="method"
+        name="method"
+        [(ngModel)]="method"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      >
+        <option value="GET">GET</option>
+        <option value="HEAD">HEAD</option>
+        <option value="POST">POST</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="expectedStatus" class="mb-1 block text-xs font-medium text-slate-700"
+        >Status Esperado</label
+      >
+      <input
+        id="expectedStatus"
+        name="expectedStatus"
+        type="number"
+        [(ngModel)]="expectedStatus"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      />
+    </div>
+
+    <div>
+      <label for="intervalSeconds" class="mb-1 block text-xs font-medium text-slate-700"
+        >Intervalo (s)</label
+      >
+      <input
+        id="intervalSeconds"
+        name="intervalSeconds"
+        type="number"
+        [(ngModel)]="intervalSeconds"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      />
+    </div>
+
+    <div>
+      <label for="timeoutSeconds" class="mb-1 block text-xs font-medium text-slate-700"
+        >Timeout (s)</label
+      >
+      <input
+        id="timeoutSeconds"
+        name="timeoutSeconds"
+        type="number"
+        [(ngModel)]="timeoutSeconds"
+        [disabled]="loading()"
+        class="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none disabled:opacity-50"
+      />
+    </div>
+
+    <div class="sm:col-span-2 lg:col-span-3 pt-1">
+      <button
+        type="submit"
+        [disabled]="loading()"
+        class="cursor-pointer rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+      >
+        {{ loading() ? 'Salvando...' : 'Criar Monitor' }}
+      </button>
+    </div>
+  </form>
+</section>

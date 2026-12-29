@@ -1,16 +1,20 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Monitor, MonitorsService } from './services/monitors.service';
+import { Component, OnInit, ViewChild, inject, signal } from '@angular/core';
+import { CreateMonitorRequest, Monitor, MonitorsService } from './services/monitors.service';
+import { HeaderComponent } from './components/header/header.component';
+import { MonitorFormComponent } from './components/monitor-form/monitor-form.component';
+import { MonitorListComponent } from './components/monitor-list/monitor-list.component';
+import { MonitorDetailsComponent } from './components/monitor-details/monitor-details.component';
 
 @Component({
-  imports: [CommonModule, FormsModule],
+  imports: [HeaderComponent, MonitorFormComponent, MonitorListComponent, MonitorDetailsComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
 export class App implements OnInit {
   private readonly monitorsService = inject(MonitorsService);
+
+  @ViewChild(MonitorFormComponent) private formComponent?: MonitorFormComponent;
 
   protected readonly monitors = signal<Monitor[]>([]);
   protected readonly selectedMonitor = signal<Monitor | null>(null);
@@ -19,13 +23,6 @@ export class App implements OnInit {
   protected readonly loading = signal<boolean>(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
-
-  name = '';
-  url = '';
-  method = 'GET';
-  intervalSeconds = 60;
-  timeoutSeconds = 10;
-  expectedStatus = 200;
 
   ngOnInit(): void {
     this.carregarMonitores();
@@ -47,37 +44,22 @@ export class App implements OnInit {
     });
   }
 
-  criarMonitor(): void {
-    if (!this.name.trim() || !this.url.trim()) {
-      this.errorMessage.set('Informe o nome e a URL do monitor.');
-      return;
-    }
-
+  criarMonitor(dados: CreateMonitorRequest): void {
     this.loading.set(true);
     this.errorMessage.set(null);
     this.successMessage.set(null);
 
-    this.monitorsService
-      .criar({
-        name: this.name.trim(),
-        url: this.url.trim(),
-        method: this.method,
-        interval_seconds: this.intervalSeconds,
-        timeout_seconds: this.timeoutSeconds,
-        expected_status: this.expectedStatus,
-      })
-      .subscribe({
-        next: () => {
-          this.successMessage.set('Monitor criado com sucesso!');
-          this.name = '';
-          this.url = '';
-          this.carregarMonitores();
-        },
-        error: (err) => {
-          this.errorMessage.set(err.error?.message || err.message || 'Falha ao criar monitor.');
-          this.loading.set(false);
-        },
-      });
+    this.monitorsService.criar(dados).subscribe({
+      next: () => {
+        this.successMessage.set('Monitor criado com sucesso!');
+        this.formComponent?.reset();
+        this.carregarMonitores();
+      },
+      error: (err) => {
+        this.errorMessage.set(err.error?.message || err.message || 'Falha ao criar monitor.');
+        this.loading.set(false);
+      },
+    });
   }
 
   alternarStatus(monitor: Monitor): void {
