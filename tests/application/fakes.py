@@ -20,7 +20,7 @@ class FakeMonitorRepository(MonitorRepository):
     def delete_monitor(self, monitor_id):
         self.monitors.pop(monitor_id, None)
 
-    def due_monitors(self, now_epoch):
+    def list_monitors_due_for_check(self, now_epoch):
         return [m for m in self.monitors.values() if m.enabled and m.next_check_at <= now_epoch]
 
 

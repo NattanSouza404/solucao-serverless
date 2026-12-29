@@ -11,7 +11,7 @@ class DispatcherService:
     def dispatch(self, now_epoch: float) -> int:
         dispatched = 0
 
-        for monitor in self._monitor_repository.due_monitors(now_epoch):
+        for monitor in self._monitor_repository.list_monitors_due_for_check(now_epoch):
             monitor.schedule_next_check(now_epoch)
 
             self._monitor_repository.save_monitor(monitor)

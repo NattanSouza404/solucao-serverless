@@ -27,7 +27,7 @@ class DynamoMonitorRepository(MonitorRepository):
     def delete_monitor(self, monitor_id: str) -> None:
         self.table.delete_item(Key={"id": monitor_id})
 
-    def due_monitors(self, now_epoch: float) -> list[Monitor]:
+    def list_monitors_due_for_check(self, now_epoch: float) -> list[Monitor]:
         return [
             m for m in self.list_monitors()
             if m.enabled and m.next_check_at <= now_epoch

@@ -1,16 +1,11 @@
-from application.monitor.monitor_service import (
-    CheckResponse,
+from application.monitor_service import (
     CreateMonitorRequest,
-    IncidentResponse,
     MonitorResponse,
     MonitorService,
     UpdateMonitorRequest,
 )
 from domain.models.check import CheckResult
-from domain.models.incident import Incident, IncidentState
 from tests.application.fakes import (
-    FakeCheckResultRepository,
-    FakeIncidentRepository,
     FakeMonitorRepository,
 )
 
@@ -85,50 +80,10 @@ def test_set_enabled_monitor(monitor_service, create_monitor_request):
     assert updated.enabled is False
 
 
-def test_list_monitor_incidents(monitor_service, create_monitor_request):
-    monitor = monitor_service.create(create_monitor_request)
-
-    monitor_service._incident_repository.open_or_keep_incident(Incident(
-        id="i1",
-        monitor_id=monitor.id,
-        opened_at="2026-01-01T00:00:00+00:00",
-    ))
-
-    incidents = monitor_service.incidents(monitor.id)
-
-    assert len(incidents) == 1
-    assert isinstance(incidents[0], IncidentResponse)
-    assert incidents[0].id == "i1"
-    assert incidents[0].state == IncidentState.OPEN
-
-
-def test_list_monitor_checks(monitor_service, create_monitor_request):
-    monitor = monitor_service.create(create_monitor_request)
-
-    monitor_service._check_result_repository.save_check_result_if_new(CheckResult(
-        id="c1",
-        monitor_id=monitor.id,
-        timestamp="2026-01-01T00:00:00+00:00",
-        success=True,
-        status_code=200,
-        response_time_ms=12
-    ))
-
-    checks = monitor_service.checks(monitor.id)
-
-    assert len(checks) == 1
-    assert isinstance(checks[0], CheckResponse)
-    assert checks[0].id == "c1"
-    assert checks[0].success is True
-    assert checks[0].status_code == 200
-
-
 @fixture
 def monitor_service():
     return MonitorService(
-        FakeMonitorRepository(),
-        FakeCheckResultRepository(),
-        FakeIncidentRepository(),
+        FakeMonitorRepository()
     )
 
 @fixture

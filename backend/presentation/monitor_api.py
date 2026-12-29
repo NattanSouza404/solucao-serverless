@@ -5,8 +5,8 @@ from aws_lambda_powertools.event_handler.exceptions import (
     BadRequestError,
     NotFoundError,
 )
-from presentation.dependencies import monitor_service
-from application.monitor.dtos import CreateMonitorRequest, UpdateMonitorRequest
+from presentation.dependencies import monitor_service, check_service, incident_service
+from application.monitor_service import CreateMonitorRequest, UpdateMonitorRequest
 
 logger = Logger()
 tracer = Tracer()
@@ -97,7 +97,7 @@ def list_checks(monitor_id):
     limit = 100
     if not monitor_service.get(monitor_id):
         raise NotFoundError("Monitor not found")
-    return [item.to_dict() for item in monitor_service.checks(monitor_id, limit)]
+    return [item.to_dict() for item in check_service.list_by_monitor(monitor_id, limit)]
 
 
 @app.get("/monitors/<monitor_id>/incidents")
@@ -105,7 +105,7 @@ def list_checks(monitor_id):
 def list_incidents(monitor_id):
     if not monitor_service.get(monitor_id):
         raise NotFoundError("Monitor not found")
-    return [item.to_dict() for item in monitor_service.incidents(monitor_id)]
+    return [item.to_dict() for item in incident_service.list_by_monitor(monitor_id)]
 
 
 @logger.inject_lambda_context

@@ -16,5 +16,5 @@ class MonitorRepository(Protocol):
     def delete_monitor(self, monitor_id: str) -> None:
         ...
 
-    def due_monitors(self, now_epoch: float) -> list[Monitor]:
+    def list_monitors_due_for_check(self, now_epoch: float) -> list[Monitor]:
         ...
