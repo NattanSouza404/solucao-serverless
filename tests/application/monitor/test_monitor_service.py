@@ -5,7 +5,10 @@ from application.monitor_service import (
     UpdateMonitorRequest,
 )
 from domain.models.check import CheckResult
+from domain.models.incident import Incident
 from tests.application.fakes import (
+    FakeCheckResultRepository,
+    FakeIncidentRepository,
     FakeMonitorRepository,
 )
 
@@ -80,10 +83,49 @@ def test_set_enabled_monitor(monitor_service, create_monitor_request):
     assert updated.enabled is False
 
 
+def test_get_and_list_include_checks_and_incidents(monitor_service, create_monitor_request):
+    created = monitor_service.create(create_monitor_request)
+    
+    monitor_service._check_result_repository.save_check_result_if_new(
+        CheckResult(
+            id="c1",
+            monitor_id=created.id,
+            success=True,
+            status_code=200,
+            response_time_ms=15,
+        )
+    )
+
+    monitor_service._incident_repository.open_or_keep_incident(
+        Incident(
+            id="i1",
+            monitor_id=created.id,
+            opened_at="2026-01-01T00:00:00+00:00",
+            failure_count=3,
+        )
+    )
+
+    fetched = monitor_service.get(created.id)
+
+    assert fetched is not None
+    assert len(fetched.checks) == 1
+    assert fetched.checks[0]["id"] == "c1"
+    assert len(fetched.incidents) == 1
+    assert fetched.incidents[0]["state"] == "OPEN"
+
+    listed = monitor_service.list()
+    
+    assert len(listed) == 1
+    assert len(listed[0].checks) == 1
+    assert len(listed[0].incidents) == 1
+
+
 @fixture
 def monitor_service():
     return MonitorService(
-        FakeMonitorRepository()
+        FakeMonitorRepository(),
+        FakeCheckResultRepository(),
+        FakeIncidentRepository(),
     )
 
 @fixture

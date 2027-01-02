@@ -49,6 +49,3 @@ class WorkerService:
 
             case IncidentAction.RESOLVE:
                 self._incident_repo.resolve_incident(job.monitor_id, result.timestamp)
-
-            case None:
-                pass
