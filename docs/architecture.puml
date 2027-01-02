@@ -1,0 +1,27 @@
+@startuml C4_Containers
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+title Arquitetura - C4 Nível 2
+
+Person(user, "Usuário")
+System_Ext(target, "Serviços monitorados", "Websites e APIs")
+
+System_Boundary(system, "Plataforma de Monitoramento") {
+    Container(frontend, "Frontend", "Angular")
+    Container(api, "API", "Python", "")
+    Container(scheduler, "Agendador", "Python", "")
+    Container(worker, "Processador", "Python", "")
+    ContainerQueue(queue, "Fila", "")
+    ContainerDb(database, "Banco de Dados", "")
+}
+
+Rel(user, frontend, "")
+Rel(frontend, api, "")
+Rel(api, database, "")
+Rel(scheduler, database, "Consulta monitores a serem verificados")
+Rel_R(scheduler, queue, "Agenda verificações")
+Rel_L(worker, queue, "")
+Rel_R(worker, target, "Verifica")
+Rel(worker, database, "Registra resultados")
+
+@enduml

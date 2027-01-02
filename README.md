@@ -30,3 +30,7 @@ cd frontend
 npm install
 npm start
 ```
+
+## Documentação
+
+Arquitetura do projeto: 'docs/archicture.puml".
