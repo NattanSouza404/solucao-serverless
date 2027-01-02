@@ -4,17 +4,17 @@ from domain.ports.monitor_repository import MonitorRepository
 class DispatcherService:
     """Responsible for registrating monitors that should be checked"""
 
-    def __init__(self, repo: MonitorRepository, queue: CheckQueue):
-        self._monitor_repository = repo
+    def __init__(self, monitor_repo: MonitorRepository, queue: CheckQueue):
+        self._monitor_repo = monitor_repo
         self._check_queue = queue
 
     def dispatch(self, now_epoch: float) -> int:
         dispatched = 0
 
-        for monitor in self._monitor_repository.list_monitors_due_for_check(now_epoch):
+        for monitor in self._monitor_repo.list_monitors_due_for_check(now_epoch):
             monitor.schedule_next_check(now_epoch)
 
-            self._monitor_repository.save_monitor(monitor)
+            self._monitor_repo.save_monitor(monitor)
 
             job = CheckJob(
                 monitor_id=monitor.id,

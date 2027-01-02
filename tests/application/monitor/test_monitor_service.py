@@ -86,7 +86,7 @@ def test_set_enabled_monitor(monitor_service, create_monitor_request):
 def test_get_and_list_include_checks_and_incidents(monitor_service, create_monitor_request):
     created = monitor_service.create(create_monitor_request)
     
-    monitor_service._check_result_repository.save_check_result_if_new(
+    monitor_service._check_result_repo.save_check_result_if_new(
         CheckResult(
             id="c1",
             monitor_id=created.id,
@@ -96,7 +96,7 @@ def test_get_and_list_include_checks_and_incidents(monitor_service, create_monit
         )
     )
 
-    monitor_service._incident_repository.open_or_keep_incident(
+    monitor_service._incident_repo.open_or_keep_incident(
         Incident(
             id="i1",
             monitor_id=created.id,
@@ -114,7 +114,7 @@ def test_get_and_list_include_checks_and_incidents(monitor_service, create_monit
     assert fetched.incidents[0]["state"] == "OPEN"
 
     listed = monitor_service.list()
-    
+
     assert len(listed) == 1
     assert len(listed[0].checks) == 1
     assert len(listed[0].incidents) == 1

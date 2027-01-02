@@ -8,7 +8,7 @@ from tests.application.fakes import FakeMonitorRepository, FakeQueue
 def test_dispatcher_schedules_due_monitor(dispatcher_service):
     monitor = Monitor(id="m1", name="API", url=Url("https://example.com"))
 
-    dispatcher_service._monitor_repository.save_monitor(monitor)
+    dispatcher_service._monitor_repo.save_monitor(monitor)
 
     dispatched = dispatcher_service.dispatch(20)
 

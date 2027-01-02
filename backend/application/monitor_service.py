@@ -21,9 +21,9 @@ class MonitorService:
         check_result_repository: CheckResultRepository,
         incident_repository: IncidentRepository,
     ):
-        self._monitor_repository = monitor_repository
-        self._check_result_repository = check_result_repository
-        self._incident_repository = incident_repository
+        self._monitor_repo = monitor_repository
+        self._check_result_repo = check_result_repository
+        self._incident_repo = incident_repository
 
     def create(self, data: CreateMonitorRequest) -> MonitorResponse:
         monitor = Monitor.create(
@@ -35,32 +35,32 @@ class MonitorService:
             failure_threshold=data.failure_threshold,
         )
 
-        self._monitor_repository.save_monitor(monitor)
+        self._monitor_repo.save_monitor(monitor)
         return MonitorResponse.from_monitor(monitor)
 
     def list(self) -> list[MonitorResponse]:
         return [
             MonitorResponse.from_monitor(
                 item,
-                checks=self._check_result_repository.list_check_results(item.id),
-                incidents=self._incident_repository.list_incidents(item.id),
+                checks=self._check_result_repo.list_check_results(item.id),
+                incidents=self._incident_repo.list_incidents(item.id),
             )
-            for item in self._monitor_repository.list_monitors()
+            for item in self._monitor_repo.list_monitors()
         ]
 
     def get(self, monitor_id: str) -> MonitorResponse | None:
-        monitor = self._monitor_repository.get_monitor(monitor_id)
+        monitor = self._monitor_repo.get_monitor(monitor_id)
         if not monitor:
             return None
         
         return MonitorResponse.from_monitor(
             monitor,
-            checks=self._check_result_repository.list_check_results(monitor.id),
-            incidents=self._incident_repository.list_incidents(monitor.id),
+            checks=self._check_result_repo.list_check_results(monitor.id),
+            incidents=self._incident_repo.list_incidents(monitor.id),
         )
 
     def update(self, monitor_id: str, dto: UpdateMonitorRequest) -> MonitorResponse | None:
-        monitor = self._monitor_repository.get_monitor(monitor_id)
+        monitor = self._monitor_repo.get_monitor(monitor_id)
         if not monitor:
             return None
 
@@ -73,11 +73,11 @@ class MonitorService:
             failure_threshold=dto.failure_threshold,
         )
 
-        self._monitor_repository.save_monitor(monitor)
+        self._monitor_repo.save_monitor(monitor)
         return MonitorResponse.from_monitor(monitor)
 
     def set_enabled(self, monitor_id: str, enabled: bool) -> MonitorResponse | None:
-        monitor = self._monitor_repository.get_monitor(monitor_id)
+        monitor = self._monitor_repo.get_monitor(monitor_id)
         if not monitor:
             return None
         if enabled:
@@ -85,14 +85,14 @@ class MonitorService:
         else:
             monitor.pause()
 
-        self._monitor_repository.save_monitor(monitor)
+        self._monitor_repo.save_monitor(monitor)
         return MonitorResponse.from_monitor(monitor)
 
     def delete(self, monitor_id: str) -> bool:
-        if not self._monitor_repository.get_monitor(monitor_id):
+        if not self._monitor_repo.get_monitor(monitor_id):
             return False
 
-        self._monitor_repository.delete_monitor(monitor_id)
+        self._monitor_repo.delete_monitor(monitor_id)
         return True
 
 
