@@ -27,23 +27,15 @@ export class MonitorsService {
   }
 
   ativar(id: string): Observable<Monitor> {
-    return this.http.post<Monitor>(`${this.endpoint}/${id}/enable`, {});
+    return this.http.patch<Monitor>(`${this.endpoint}/${id}/enabled`, { enabled: true });
   }
 
   desativar(id: string): Observable<Monitor> {
-    return this.http.post<Monitor>(`${this.endpoint}/${id}/disable`, {});
+    return this.http.patch<Monitor>(`${this.endpoint}/${id}/enabled`, { enabled: false });
   }
 
   remover(id: string): Observable<void> {
     return this.http.delete<void>(`${this.endpoint}/${id}`);
-  }
-
-  listarChecks(id: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(`${this.endpoint}/${id}/checks`);
-  }
-
-  listarIncidentes(id: string): Observable<unknown[]> {
-    return this.http.get<unknown[]>(`${this.endpoint}/${id}/incidents`);
   }
 }
 
@@ -58,6 +50,8 @@ export interface Monitor {
   enabled: boolean;
   created_at?: string;
   updated_at?: string;
+  checks?: CheckResponse[];
+  incidents?: IncidentResponse[];
 }
 
 export interface CreateMonitorRequest {
@@ -67,4 +61,23 @@ export interface CreateMonitorRequest {
   interval_seconds?: number;
   timeout_seconds?: number;
   expected_status?: number;
+}
+
+export interface CheckResponse {
+  id: string;
+  monitor_id: string;
+  timestamp: string;
+  status_code: number | null;
+  response_time_ms: number;
+  success: boolean;
+  failure_reason: string | null;
+}
+
+export interface IncidentResponse {
+  id: string;
+  monitor_id: string;
+  state: 'OPEN' | 'RESOLVED';
+  opened_at: string;
+  resolved_at: string | null;
+  failure_count: number;
 }

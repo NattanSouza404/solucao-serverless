@@ -8,9 +8,7 @@
       </div>
     }
     @if (successMessage()) {
-      <div
-        class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800"
-      >
+      <div class="mb-4 rounded-md border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
         {{ successMessage() }}
       </div>
     }
@@ -25,18 +23,8 @@
       [monitors]="monitors()"
       [loading]="loading()"
       (refresh)="carregarMonitores()"
-      (selectMonitor)="verDetalhes($event)"
       (toggleStatus)="alternarStatus($event)"
       (deleteMonitor)="removerMonitor($event)"
     />
-
-    @if (selectedMonitor(); as sel) {
-      <app-monitor-details
-        [monitor]="sel"
-        [checks]="checks()"
-        [incidents]="incidents()"
-        (close)="selectedMonitor.set(null)"
-      />
-    }
   </div>
 </main>

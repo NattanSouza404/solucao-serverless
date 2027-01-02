@@ -1,0 +1,13 @@
+<div class="flex w-full items-end gap-1">
+  <div
+    *ngFor="let check of slots"
+    class="flex-1 rounded-sm"
+    [style.height]="getBarHeight(check)"
+    [ngClass]="{
+      'bg-gray-300 dark:bg-gray-700': !check,
+      'bg-green-500': check?.success,
+      'bg-red-500': check && !check.success
+    }"
+    [title]="formatTooltip(check)"
+  ></div>
+</div>

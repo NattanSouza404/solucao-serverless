@@ -3,10 +3,9 @@ import { CreateMonitorRequest, Monitor, MonitorsService } from './services/monit
 import { HeaderComponent } from './components/header/header.component';
 import { MonitorFormComponent } from './components/monitor-form/monitor-form.component';
 import { MonitorListComponent } from './components/monitor-list/monitor-list.component';
-import { MonitorDetailsComponent } from './components/monitor-details/monitor-details.component';
 
 @Component({
-  imports: [HeaderComponent, MonitorFormComponent, MonitorListComponent, MonitorDetailsComponent],
+  imports: [HeaderComponent, MonitorFormComponent, MonitorListComponent],
   selector: 'app-root',
   styleUrl: './app.css',
   templateUrl: './app.html',
@@ -17,9 +16,6 @@ export class App implements OnInit {
   @ViewChild(MonitorFormComponent) private formComponent?: MonitorFormComponent;
 
   protected readonly monitors = signal<Monitor[]>([]);
-  protected readonly selectedMonitor = signal<Monitor | null>(null);
-  protected readonly checks = signal<unknown[]>([]);
-  protected readonly incidents = signal<unknown[]>([]);
   protected readonly loading = signal<boolean>(false);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly successMessage = signal<string | null>(null);
@@ -84,30 +80,11 @@ export class App implements OnInit {
     this.errorMessage.set(null);
 
     this.monitorsService.remover(monitor.id).subscribe({
-      next: () => {
-        if (this.selectedMonitor()?.id === monitor.id) {
-          this.selectedMonitor.set(null);
-          this.checks.set([]);
-          this.incidents.set([]);
-        }
-        this.carregarMonitores();
-      },
+      next: () => this.carregarMonitores(),
       error: (err) => {
         this.errorMessage.set(err.error?.message || err.message || 'Falha ao remover monitor.');
         this.loading.set(false);
       },
-    });
-  }
-
-  verDetalhes(monitor: Monitor): void {
-    this.selectedMonitor.set(monitor);
-    this.monitorsService.listarChecks(monitor.id).subscribe({
-      next: (data) => this.checks.set(data || []),
-      error: () => this.checks.set([]),
-    });
-    this.monitorsService.listarIncidentes(monitor.id).subscribe({
-      next: (data) => this.incidents.set(data || []),
-      error: () => this.incidents.set([]),
     });
   }
 }
